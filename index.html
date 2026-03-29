@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bunny Love Phone - Final Version</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --body-bg: #f8edeb;
+            --case-color: #ffcad4;
+            --case-shadow: #f4acb7;
+            --screen-bg: #fdf0d5;
+            --accent-pink: #ff8fa3;
+            --accent-blue: #a2d2ff;
+            --text-dark: #5e548e;
+        }
+
+        body { background-color: var(--body-bg); display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; font-family: 'Quicksand', sans-serif; overflow: hidden; }
+
+        .phone-body {
+            width: 340px; background: var(--case-color); border-radius: 60px; padding: 25px;
+            border: 4px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 20px 20px 60px #d8b4bc, -20px -20px 60px #ffffff;
+            display: flex; flex-direction: column; gap: 12px;
+        }
+
+        .screen-container { background: #222; padding: 10px; border-radius: 30px; box-shadow: inset 0 0 15px #000; }
+        .screen {
+            background: var(--screen-bg); height: 320px; border-radius: 22px;
+            position: relative; overflow: hidden; display: flex; flex-direction: column;
+            border: 2px solid #444;
+        }
+
+        .screen-header {
+            font-family: 'Fredoka One', cursive; height: 25px; background: rgba(162, 210, 255, 0.4);
+            display: flex; justify-content: space-between; align-items: center; padding: 0 15px; font-size: 11px; color: var(--text-dark);
+        }
+
+        .main-content { flex: 1; position: relative; }
+        .view { display: none; width: 100%; height: 100%; flex-direction: column; align-items: center; justify-content: center; padding: 15px; box-sizing: border-box; text-align: center; }
+        .active { display: flex; animation: popIn 0.3s ease; }
+        @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        #pinDisplay { font-family: 'Fredoka One'; font-size: 35px; color: var(--accent-pink); letter-spacing: 8px; margin: 5px 0; }
+        .pin-hint { font-size: 9px; color: var(--text-dark); background: white; padding: 4px 8px; border-radius: 10px; border: 1px solid var(--accent-pink); font-weight: bold; }
+        .shake { animation: shakeAnim 0.3s; color: #e63946 !important; }
+        @keyframes shakeAnim { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+        .app-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; }
+        .app-icon { height: 75px; border-radius: 18px; display: flex; flex-direction: column; justify-content: center; align-items: center; font-size: 28px; color: white; border: 1px solid rgba(255,255,255,0.6); cursor: pointer; }
+        .app-label { font-size: 9px; font-weight: 700; color: var(--text-dark); margin-top: 4px; background: white; padding: 1px 6px; border-radius: 8px; }
+
+        .cute-frame {
+            width: 140px; height: 140px; background: white; padding: 8px;
+            border-radius: 20px; border: 4px solid var(--accent-pink);
+            position: relative; box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+        }
+        .cute-frame img { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; }
+        .gal-deco { position: absolute; font-size: 22px; animation: float 2s infinite alternate; }
+        @keyframes float { from { transform: translateY(0) rotate(-10deg); } to { transform: translateY(-10px) rotate(10deg); } }
+
+        .music-time { font-size: 10px; color: var(--text-dark); margin-top: 5px; font-weight: bold; }
+
+        .game-rules { font-size: 9px; background: #fff; padding: 6px; border-radius: 10px; border: 1px dashed var(--accent-blue); margin-top: 8px; line-height: 1.3; }
+        .status-text { font-size: 11px; font-weight: bold; color: var(--accent-pink); margin: 5px 0; min-height: 14px; }
+
+        .nav-row { display: flex; justify-content: space-around; margin: 5px 0; }
+        .button { height: 48px; background: var(--case-color); border: none; border-radius: 18px; color: var(--text-dark); font-weight: bold; cursor: pointer; box-shadow: 5px 5px 10px var(--case-shadow), -5px -5px 10px #ffffff; }
+        .button:active { box-shadow: inset 3px 3px 6px var(--case-shadow); transform: scale(0.95); }
+        .bunny-master { width: 75px; height: 75px; background: #fff; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 35px; box-shadow: 6px 6px 12px var(--case-shadow); border: 2px solid var(--accent-pink); cursor: pointer; }
+    </style>
+</head>
+<body onclick="startBgMusic()">
+
+<audio id="bgMusic" loop src="Sal Priadi - Serta Mulia (Official Lyric Video).mp3"></audio>
+
+<div class="phone-body">
+    <div class="screen-container">
+        <div class="screen">
+            <div class="screen-header"><span id="clock">12:00</span><span>📶 4G 🔋 100%</span></div>
+            
+            <div class="main-content">
+                <div id="view-lock" class="view active">
+                    <h3 style="font-size:14px; margin:0">Hii My Love! ✨</h3>
+                    <div id="pinDisplay">**</div>
+                    <div class="pin-hint">Klik layar lalu masukkan PIN ❤️</div>
+                </div>
+
+                <div id="view-menu" class="view">
+                    <div class="app-grid">
+                        <div class="app-icon" style="background:#ff8fa3" onclick="pressNum('1')">🖼️<span class="app-label">Galeri</span></div>
+                        <div class="app-icon" style="background:#a2d2ff" onclick="pressNum('2')">🎵<span class="app-label">Musik</span></div>
+                        <div class="app-icon" style="background:#c8a2ff" onclick="pressNum('3')">💌<span class="app-label">Ucapan</span></div>
+                        <div class="app-icon" style="background:#b7e4c7" onclick="pressNum('4')">🎮<span class="app-label">Game</span></div>
+                    </div>
+                </div>
+
+                <div id="view-app-1" class="view">
+                    <div class="cute-frame">
+                        <span class="gal-deco" style="top:-20px; left:-15px;">🐰</span>
+                        <span class="gal-deco" style="top:-15px; right:-15px; animation-delay:0.5s">🌸</span>
+                        <span class="gal-deco" style="bottom:-15px; left:-10px; animation-delay:1s">✨</span>
+                        <span class="gal-deco" style="bottom:-20px; right:-15px; animation-delay:1.5s">💖</span>
+                        <img id="galImg" src="j1.jpeg">
+                    </div>
+                    <p style="font-size:9px; margin-top:10px; font-weight:bold;">Cantik banget sih! 🥰</p>
+                </div>
+
+                <div id="view-app-2" class="view">
+                    <div class="cute-frame" style="width:100px; height:100px; border-color:var(--accent-blue)">
+                        <img src="sza.jpeg">
+                    </div>
+                    <p style="font-size:11px; font-weight:bold; margin:5px 0 0">Cry Baby - SZA</p>
+                    <div class="music-time"><span id="currTime">0:00</span> / <span id="totalDur">0:00</span></div>
+                    <p id="musicIco" style="font-size:30px; margin: 5px 0;">▶</p>
+                    <audio id="audioMusic" src="SZA - Cry Baby.mp3"></audio>
+                </div>
+
+                <div id="view-app-3" class="view">
+                    <div style="background:white; padding:12px; border-radius:20px; border:4px double var(--accent-pink);">
+                        <h3 style="font-size:11px; color:var(--accent-pink); margin:0">Selamat ulang tahun ya 🎉
+
+Perkenalkan, aku seseorang yang mungkin belum lama kamu kenal, tapi aku senang bisa mengenal kamu. Semoga di hari spesial ini, kamu selalu diberikan kebahagiaan, kesehatan, dan semua hal baik yang kamu harapkan bisa tercapai.
+
+Semoga ke depannya kamu semakin kuat menghadapi segala tantangan, semakin dewasa dalam mengambil keputusan, dan selalu dikelilingi orang-orang yang tulus menyayangimu. Jangan lupa untuk tetap menjadi diri sendiri dan terus berusaha meraih impianmu ya.
+
+Sekali lagi, selamat ulang tahun. Semoga hari ini dan seterusnya jadi hari yang penuh makna buat kamu ✨</h3>
+                        <p id="voiceStatusIco" style="font-size:25px; margin:5px 0">▶</p>
+                        <p style="font-size:8px">"Klik tombol 🐰 untuk Play rekaman aku..."</p>
+                    </div>
+                    <audio id="audioVoice" src="vn.ogg"></audio>
+                </div>
+
+                <div id="view-app-4" class="view">
+                    <div id="hearts" style="color:red; font-size:18px">❤❤❤</div>
+                    <div id="gameDisplay" style="font-family:'Fredoka One'; font-size:38px; color:var(--accent-pink); margin:5px 0">?</div>
+                    <div id="gameStatus" class="status-text">Ayo tebak!</div>
+                    <div class="game-rules">
+                        <b>Aturan Main:</b><br>Tebak angka rahasia antara 1-9. Tekan angka di keypad. Hati berkurang kalau salah! 🐰
+                    </div>
+                </div>
+
+                <div id="popNotif" style="position:absolute; top:40px; left:15px; right:15px; background:white; border-radius:15px; padding:20px; border:3px solid var(--accent-pink); display:none; flex-direction:column; z-index:100; box-shadow:0 10px 30px rgba(0,0,0,0.3)">
+                    <b id="popTitle">INFO</b>
+                    <p id="popMsg" style="font-size:11px; margin:10px 0"></p>
+                    <div style="font-size:9px; color:var(--accent-pink)">Klik tombol 🐰</div>
+                </div>
+            </div>
+            
+            <div style="font-size:9px; height:20px; display:flex; justify-content:space-around; align-items:center; background:rgba(0,0,0,0.05); font-weight:bold;">
+                <span>PILIH</span><span>KEMBALI</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="nav-row">
+        <button class="button" style="width:50px" onclick="handleBack()">📞</button>
+        <div class="bunny-master" onclick="handleOk()">🐰</div>
+        <button class="button" style="width:50px" onclick="handleBack()">🔚</button>
+    </div>
+
+    <div class="keypad" style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px;">
+        <button class="button" onclick="pressNum('1')">1</button>
+        <button class="button" onclick="pressNum('2')">2</button>
+        <button class="button" onclick="pressNum('3')">3</button>
+        <button class="button" onclick="pressNum('4')">4</button>
+        <button class="button" onclick="pressNum('5')">5</button>
+        <button class="button" onclick="pressNum('6')">6</button>
+        <button class="button" onclick="pressNum('7')">7</button>
+        <button class="button" onclick="pressNum('8')">8</button>
+        <button class="button" onclick="pressNum('9')">9</button>
+        <button class="button">*</button>
+        <button class="button" onclick="pressNum('0')">0</button>
+        <button class="button">#</button>
+    </div>
+</div>
+
+<script>
+    const CORRECT_PIN = "29032008"; 
+    let input = "", appState = "LOCKED", secret, lives, popActive = false, galIdx = 0, galTimer;
+    const aMusic = document.getElementById("audioMusic"), aVoice = document.getElementById("audioVoice"), bgMusic = document.getElementById("bgMusic");
+
+    function startBgMusic() {
+        if(bgMusic.paused) { 
+            bgMusic.play().catch(e => console.log("Menunggu interaksi...")); 
+            bgMusic.volume = 0.4; 
+        }
+    }
+
+    function formatTime(s) {
+        let min = Math.floor(s / 60);
+        let sec = Math.floor(s % 60);
+        return min + ":" + (sec < 10 ? "0" + sec : sec);
+    }
+
+    aMusic.addEventListener("timeupdate", () => {
+        document.getElementById("currTime").innerText = formatTime(aMusic.currentTime);
+        if(!isNaN(aMusic.duration)) {
+            document.getElementById("totalDur").innerText = formatTime(aMusic.duration);
+        }
+    });
+
+    function setView(id) {
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+    }
+
+    function pressNum(n) {
+        startBgMusic();
+        if(popActive) return;
+        if(appState === "LOCKED") {
+            const display = document.getElementById('pinDisplay');
+            display.classList.remove('shake');
+            input += n; display.innerText = "*".repeat(input.length);
+            if(input.length === 8) {
+                if(input === CORRECT_PIN) { appState = "MENU"; setView('view-menu'); input = ""; } 
+                else { display.innerText = "PIN SALAH! ❌"; display.classList.add('shake'); input = ""; setTimeout(() => { if(appState === "LOCKED") display.innerText = "**"; }, 1000); }
+            }
+        } 
+        else if(appState === "MENU") {
+            if(['1','2','3','4'].includes(n)) {
+                appState = "APP"; setView('view-app-' + n);
+                if(n === '1') { 
+                    clearInterval(galTimer); 
+                    const myPhotos = ["j1.jpeg", "j2.jpeg", "j3.jpeg", "j4.jpeg"];
+                    let myIdx = 0;
+                    document.getElementById('galImg').src = myPhotos[myIdx];
+                    galTimer = setInterval(() => { 
+                        myIdx = (myIdx + 1) % myPhotos.length; 
+                        document.getElementById('galImg').src = myPhotos[myIdx]; 
+                    }, 3000); 
+                }
+                if(n === '4') { secret = Math.floor(Math.random()*9)+1; lives=3; document.getElementById('gameStatus').innerText="Ayo tebak!"; document.getElementById('hearts').innerText="❤❤❤"; document.getElementById('gameDisplay').innerText="?"; }
+            }
+        } 
+        else if(appState === "APP" && document.getElementById('view-app-4').classList.contains('active')) {
+            const guess = parseInt(n); document.getElementById('gameDisplay').innerText = n;
+            if(guess === secret) { showPop("MENANG! 🎉", "Pinter banget sayang! ❤️"); } 
+            else { lives--; document.getElementById('hearts').innerText = "❤".repeat(lives) + "🤍".repeat(3-lives);
+                if(lives === 0) { showPop("KALAH 💔", "Yah, angkanya itu " + secret); } 
+                else { document.getElementById('gameStatus').innerText = guess < secret ? "Kekecilan! ⬇️" : "Kebesaran! ⬆️"; }
+            }
+        }
+    }
+
+    function handleOk() {
+        startBgMusic();
+        if(popActive) { document.getElementById('popNotif').style.display = "none"; popActive = false; handleBack(); return; }
+        if(appState === "APP") {
+            if(document.getElementById('view-app-2').classList.contains('active')) {
+                if(aMusic.paused) { aMusic.play(); document.getElementById('musicIco').innerText="⏸"; bgMusic.volume = 0.05; }
+                else { aMusic.pause(); document.getElementById('musicIco').innerText="▶"; bgMusic.volume = 0.4; }
+            }
+            if(document.getElementById('view-app-3').classList.contains('active')) {
+                if(aVoice.paused) { aVoice.play(); document.getElementById('voiceStatusIco').innerText="⏸"; bgMusic.volume = 0.05; }
+                else { aVoice.pause(); document.getElementById('voiceStatusIco').innerText="▶"; bgMusic.volume = 0.4; }
+            }
+        }
+    }
+
+    function showPop(t, m) { document.getElementById('popTitle').innerText = t; document.getElementById('popMsg').innerText = m; document.getElementById('popNotif').style.display = "flex"; popActive = true; }
+
+    function handleBack() {
+        if(popActive) return;
+        aMusic.pause(); aVoice.pause(); clearInterval(galTimer); bgMusic.volume = 0.4;
+        document.getElementById('musicIco').innerText="▶"; document.getElementById('voiceStatusIco').innerText="▶";
+        if(appState === "APP") { appState = "MENU"; setView('view-menu'); }
+        else if(appState === "MENU") { appState = "LOCKED"; input = ""; document.getElementById('pinDisplay').innerText = "**"; setView('view-lock'); }
+    }
+
+    setInterval(() => { const now = new Date(); document.getElementById('clock').innerText = String(now.getHours()).padStart(2,'0') + ":" + String(now.getMinutes()).padStart(2,'0'); }, 1000);
+</script>
+</body>
+</html>
